@@ -1,0 +1,5 @@
+# Ignore all .h5 model files inside the models folder
+models/*.h5
+models/**/*.h5
+
+
