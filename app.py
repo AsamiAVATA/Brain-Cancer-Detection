@@ -382,33 +382,12 @@ MODEL_INFO = {
         'file': 'final_vgg16_model.h5',
         'type': 'keras'
     },
-    'ResNet50': {
-        'name': 'ResNet50',
-        'description': 'Residual network with 50 layers',
-        'accuracy': 0.7843,
-        'file': 'final_resnet50_model.h5',
-        'type': 'keras'
-    },
     'MobileNetV2': {
         'name': 'MobileNetV2',
         'description': 'Lightweight efficient neural network',
         'accuracy': 0.8039,
         'file': 'final_mobilenet_model.h5',
         'type': 'keras'
-    },
-    'Custom CNN': {
-        'name': 'Custom CNN',
-        'description': 'Custom built convolutional neural network',
-        'accuracy': 0.6667,
-        'file': 'best_cnn_model.h5',
-        'type': 'keras'
-    },
-    'Random Forest': {
-        'name': 'Random Forest Classifier',
-        'description': 'Machine learning model for tumor detection',
-        'accuracy': 0.89,
-        'file': 'random_forest_model.pkl',
-        'type': 'sklearn'
     }
 }
 
@@ -428,6 +407,41 @@ def get_available_models():
 # Load Model
 # =====================================================
 
+def build_keras_model(name):
+    """Rebuild the training architecture (Brain_Tumor_Detection_Complete.ipynb).
+
+    Newer Keras can't rebuild these .h5 files from their saved config (nested
+    base model inside a Sequential), so we recreate the same network and load
+    only the weights.
+    """
+    from tensorflow.keras import Input, Sequential
+    from tensorflow.keras.applications import MobileNetV2, VGG16
+    from tensorflow.keras.layers import (BatchNormalization, Dense, Dropout,
+                                         GlobalAveragePooling2D)
+
+    shape = (IMG_SIZE, IMG_SIZE, 3)
+    if name == 'VGG16':
+        base, n_trainable = VGG16(weights=None, include_top=False, input_shape=shape), 4
+    else:
+        base, n_trainable = MobileNetV2(weights=None, include_top=False, input_shape=shape), 20
+    # Same freezing as in training, so the saved weight order matches
+    for layer in base.layers[:-n_trainable]:
+        layer.trainable = False
+
+    return Sequential([
+        Input(shape=shape),
+        base,
+        GlobalAveragePooling2D(),
+        Dense(512, activation='relu'),
+        BatchNormalization(),
+        Dropout(0.5),
+        Dense(256, activation='relu'),
+        BatchNormalization(),
+        Dropout(0.5),
+        Dense(1, activation='sigmoid'),
+    ])
+
+
 def load_models():
     global MODELS, MODEL_COMPARISON, PCA_TRANSFORMER
 
@@ -441,7 +455,8 @@ def load_models():
                     if info['type'] == 'keras':
                         if not TF_AVAILABLE:
                             raise RuntimeError('TensorFlow not installed; cannot load Keras models.')
-                        MODELS[model_name] = load_model(model_path, compile=False)
+                        MODELS[model_name] = build_keras_model(model_name)
+                        MODELS[model_name].load_weights(model_path)
                         print(f"[SUCCESS] {model_name} model loaded")
                     elif info['type'] == 'sklearn':
                         MODELS[model_name] = joblib.load(model_path)
@@ -475,7 +490,7 @@ def load_models():
 # Image Preprocessing
 # =====================================================
 
-def preprocess_image(image_path, model_name='Random Forest'):
+def preprocess_image(image_path, model_name='VGG16'):
     """Preprocess image based on model type"""
     img = cv2.imread(image_path)
 
@@ -509,7 +524,7 @@ def preprocess_image(image_path, model_name='Random Forest'):
 # Prediction
 # =====================================================
 
-def predict_tumor(image_path, model_name='Random Forest'):
+def predict_tumor(image_path, model_name='VGG16'):
     try:
         if model_name not in MODELS:
             raise Exception(f"{model_name} model not loaded")
