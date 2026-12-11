@@ -89,9 +89,9 @@ uploaded = st.file_uploader("MRI image", type=["jpg", "jpeg", "png"])
 if uploaded:
     image = Image.open(uploaded)
     col1, col2 = st.columns(2)
-    col1.image(image, caption="Uploaded MRI", use_container_width=True)
+    col1.image(image, caption="Uploaded MRI", width="stretch")
 
-    if col2.button("Analyze", type="primary", use_container_width=True):
+    if col2.button("Analyze", type="primary", width="stretch"):
         try:
             model = get_model(model_name)
         except FileNotFoundError as e:
