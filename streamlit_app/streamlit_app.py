@@ -39,7 +39,15 @@ def ensure_models():
         if "folders" in url:
             gdown.download_folder(url, output=str(MODELS_DIR), quiet=True)
         else:
-            gdown.download(url, output=str(MODELS_DIR / "models.zip"), quiet=True, fuzzy=True)
+            import re
+            m = re.search(r"/d/([\w-]+)|[?&]id=([\w-]+)", url)
+            file_id = (m.group(1) or m.group(2)) if m else url
+            out = gdown.download(f"https://drive.google.com/uc?id={file_id}",
+                                 output=str(MODELS_DIR / "models.zip"), quiet=True)
+            if not out:
+                st.error("Could not download models from Google Drive. "
+                         "Make sure the file is shared as 'Anyone with the link'.")
+                st.stop()
             import zipfile
             with zipfile.ZipFile(MODELS_DIR / "models.zip") as z:
                 z.extractall(MODELS_DIR / "_unzipped")
