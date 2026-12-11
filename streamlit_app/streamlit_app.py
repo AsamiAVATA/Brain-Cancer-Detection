@@ -58,14 +58,50 @@ def ensure_models():
             f.rename(MODELS_DIR / f.name)
 
 
+def build_model(name: str):
+    """Rebuild the training architecture (Brain_Tumor_Detection_Complete.ipynb).
+
+    The .h5 files can't be rebuilt from their saved config by the current Keras
+    (nested base model inside a Sequential), so we recreate the same network
+    here and load only the weights.
+    """
+    from tensorflow.keras import Input, Sequential
+    from tensorflow.keras.applications import MobileNetV2, VGG16
+    from tensorflow.keras.layers import (BatchNormalization, Dense, Dropout,
+                                         GlobalAveragePooling2D)
+
+    shape = (IMG_SIZE, IMG_SIZE, 3)
+    if name == "VGG16":
+        base, n_trainable = VGG16(weights=None, include_top=False, input_shape=shape), 4
+    else:
+        base, n_trainable = MobileNetV2(weights=None, include_top=False, input_shape=shape), 20
+    # Same freezing as in training, so the saved weight order matches
+    for layer in base.layers[:-n_trainable]:
+        layer.trainable = False
+
+    return Sequential([
+        Input(shape=shape),
+        base,
+        GlobalAveragePooling2D(),
+        Dense(512, activation="relu"),
+        BatchNormalization(),
+        Dropout(0.5),
+        Dense(256, activation="relu"),
+        BatchNormalization(),
+        Dropout(0.5),
+        Dense(1, activation="sigmoid"),
+    ])
+
+
 @st.cache_resource(max_entries=1, show_spinner="Loading model…")
 def get_model(name: str):
     # max_entries=1 keeps only one model in memory (free tier RAM is limited)
-    from tensorflow.keras.models import load_model
     path = MODELS_DIR / MODEL_INFO[name]["file"]
     if not path.exists():
         raise FileNotFoundError(f"{path.name} not found in models/")
-    return load_model(path, compile=False)
+    model = build_model(name)
+    model.load_weights(str(path))
+    return model
 
 
 def preprocess(img: Image.Image) -> np.ndarray:
