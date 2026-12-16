@@ -1,7 +1,5 @@
 # Brain Tumor Detection System
 
-![Brain Tumor Detection](prediction_examples.png)
-
 ## Overview
 
 This web application uses deep learning models to detect brain tumors from MRI images. The system provides a user-friendly interface for uploading MRI scans and receiving instant predictions with confidence scores and visualizations.
@@ -9,7 +7,7 @@ This web application uses deep learning models to detect brain tumors from MRI i
 ## Features
 
 - **Multiple AI Models**: Choose from VGG16, ResNet50, MobileNetV2, and custom CNN models
-- **High Accuracy**: Up to 84% accuracy with the VGG16 transfer learning model
+- **High Accuracy**: 84.31% test accuracy and 96.77% recall with the VGG16 transfer learning model
 - **Interactive UI**: Modern, responsive interface with intuitive controls
 - **Instant Results**: Fast predictions with confidence scores
 - **Detailed Visualizations**: Performance metrics and model comparisons
@@ -19,37 +17,35 @@ This web application uses deep learning models to detect brain tumors from MRI i
 
 | Model | Description | Accuracy |
 |-------|-------------|----------|
-| VGG16 | Deep convolutional network with transfer learning | 84.31% |
-| ResNet50 | Residual network with 50 layers | 78.43% |
+| VGG16 | Deep convolutional network with transfer learning | **84.31%** |
+| Random Forest | PCA features with a random forest classifier | 82.35% |
 | MobileNetV2 | Lightweight efficient neural network | 80.39% |
+| ResNet50 | Residual network with 50 layers | 78.43% |
 | Custom CNN | Custom built convolutional neural network | 66.67% |
+
+On the 51-image test set, VGG16 reached 81.08% precision, 96.77% recall and an F1 of 88.24%.
 
 ## Dataset
 
-The models were trained on a dataset of brain MRI images with two classes:
+253 brain MRI images (224×224) in two classes, split into 161 training, 41 validation and 51 test images:
 - **Yes**: Images with brain tumors
 - **No**: Images without brain tumors
 
-## Screenshots
+## Results
 
-### Home Page
-![Home Page](dataset/yes/Y1.jpg)
+![Prediction examples](prediction_examples.png)
 
-### Prediction Page
-![Prediction Page](dataset/no/N1.JPG)
-
-### Visualization Page
-![Visualization Page](roc_curves.png)
+![ROC curves](roc_curves.png)
 
 ## Installation
 
 1. Clone the repository:
 ```bash
-Extract the provided zip file or clone the repository:
-cd brain-tumor-detection
+git clone https://github.com/AsamiAVATA/Brain-Cancer-Detection.git
+cd Brain-Cancer-Detection
 ```
 
-because of the large file we are not able to upload the models folder in the repository. Please download the models folder from the following link:
+The trained models are too large for GitHub. Please download the models folder from the following link:
 [Download Models](https://drive.google.com/file/d/1rSMHBdHM0pLIrQiOvGFJ9wRISCleqyQv/view?usp=sharing)
 
 After downloading, extract the models folder and place it in the root directory of the project.
