@@ -115,5 +115,5 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## Contact
 
 For questions or feedback, please contact:
-- Email:aryandhiman717@gmail.com
+- Email:aryandhiman797@gmail.com
 - GitHub:[(https://github.com/AsamiAVATA)]
